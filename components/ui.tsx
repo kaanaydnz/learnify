@@ -1,6 +1,7 @@
 "use client";
 import { AlertCircle, Check, Copy, Download, Loader2, Printer, RefreshCw, type LucideIcon } from "lucide-react";
 import { useState } from "react";
+import { useLocale } from "./LocaleProvider";
 
 export function PageHeader({ icon: Icon, title, description }: { icon: LucideIcon; title: string; description: string }) {
   return (
@@ -24,10 +25,10 @@ export function Field({ label, required, hint, children }: { label: string; requ
   );
 }
 
-export function Select({ value, onChange, options, disabled }: { value: string; onChange: (v: string) => void; options: string[]; disabled?: boolean }) {
+export function Select({ value, onChange, options, disabled }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; disabled?: boolean }) {
   return (
     <select className="input" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-      {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   );
 }
@@ -60,11 +61,12 @@ export function EmptyState({ icon: Icon, title, text }: { icon: LucideIcon; titl
 }
 
 export function LoadingState({ text }: { text: string }) {
+  const { t } = useLocale();
   return (
     <div className="card flex flex-col items-center px-6 py-14 text-center" role="status" aria-live="polite">
       <Loader2 className="mb-4 h-7 w-7 animate-spin text-brand-500" aria-hidden />
       <p className="text-sm text-slate-600">{text}</p>
-      <p className="mt-1 text-xs text-slate-400">This usually takes 10–30 seconds.</p>
+      <p className="mt-1 text-xs text-slate-400">{t("c.loadingHint")}</p>
     </div>
   );
 }
@@ -72,6 +74,7 @@ export function LoadingState({ text }: { text: string }) {
 export function ResultToolbar({ getText, onDownload, onRegenerate, loading, extra }: {
   getText: () => string; onDownload: () => void; onRegenerate: () => void; loading: boolean; extra?: React.ReactNode;
 }) {
+  const { t } = useLocale();
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   async function copy() {
@@ -87,13 +90,13 @@ export function ResultToolbar({ getText, onDownload, onRegenerate, loading, extr
     <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
       <button className="btn-secondary" onClick={copy}>
         {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
-        {copied ? "Copied" : copyError ? "Copy failed" : "Copy"}
+        {copied ? t("c.copied") : copyError ? t("c.copyFailed") : t("c.copy")}
       </button>
-      <button className="btn-secondary" onClick={onDownload}><Download className="h-4 w-4" /> Download</button>
-      <button className="btn-secondary" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</button>
+      <button className="btn-secondary" onClick={onDownload}><Download className="h-4 w-4" /> {t("c.download")}</button>
+      <button className="btn-secondary" onClick={() => window.print()}><Printer className="h-4 w-4" /> {t("c.print")}</button>
       {extra}
       <button className="btn-secondary sm:ml-auto" onClick={onRegenerate} disabled={loading}>
-        <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> {loading ? "Generating…" : "Generate another"}
+        <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> {loading ? t("c.generating") : t("c.regenerate")}
       </button>
     </div>
   );

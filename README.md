@@ -10,7 +10,7 @@ Learnify is a teaching workspace with three connected AI tools, built for teache
 2. **Assessment Generator**: multiple-choice, true/false and open-ended questions with correct answers, explanations, objective mapping and a show/hide answer key.
 3. **Learning Gap Analyzer**: analyzes student data the teacher pastes in and reports performance summary, gaps, objective mastery, misconceptions, activities and support recommendations. It only uses the data provided and states its limitations.
 
-The interface is in English. Generated content defaults to Turkish, with an English option in every tool.
+The interface is available in **English and Turkish** (switch with the TR/EN toggle; the choice is remembered in the browser, and Turkish browsers default to Turkish). Generated content defaults to Turkish, with an English option in every tool. The output language is independent of the interface language.
 Every tool supports copy, print, download (standalone printable HTML) and "generate another".
 
 ## Stack
@@ -59,12 +59,13 @@ app/
   assessment-generator/       Tool 2 UI
   gap-analyzer/               Tool 3 UI
   api/{lesson-plan,assessment,gap-analysis}/route.ts
-components/                   AppShell (nav), Logo, shared UI
+components/                   AppShell (nav), LocaleProvider/LanguageSwitch, Logo, shared UI
 hooks/useGenerate.ts          Request state + duplicate-submit guard
 lib/
   gemini.ts                   Gemini client + error mapping
   prompts.ts                  Prompts and response schemas
-  validation.ts               Shared input validation
+  validation.ts               Shared input validation (translatable messages)
+  dict.ts                     English/Turkish UI dictionary
   route-helper.ts             Shared API-route handler
   export.ts                   Copy / printable-HTML export
 ```

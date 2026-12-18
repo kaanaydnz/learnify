@@ -1,10 +1,11 @@
 import { BookOpenCheck, ClipboardList, LayoutDashboard, LineChart, type LucideIcon } from "lucide-react";
+import type { Key } from "@/lib/dict";
 
-export interface NavItem { href: string; label: string; icon: LucideIcon; description: string }
+export interface NavItem { href: string; label: Key; icon: LucideIcon; description?: Key }
 
 export const NAV: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, description: "Overview of your workspace" },
-  { href: "/lesson-planner", label: "Lesson Planner", icon: BookOpenCheck, description: "Generate structured, ready-to-teach lesson plans from your curriculum outcomes." },
-  { href: "/assessment-generator", label: "Assessment Generator", icon: ClipboardList, description: "Create quizzes and tests with answer keys, explanations and objective mapping." },
-  { href: "/gap-analyzer", label: "Learning Gap Analyzer", icon: LineChart, description: "Paste student results to uncover gaps, misconceptions and next steps." },
+  { href: "/", label: "nav.dashboard", icon: LayoutDashboard },
+  { href: "/lesson-planner", label: "nav.lesson", icon: BookOpenCheck, description: "nav.lesson.desc" },
+  { href: "/assessment-generator", label: "nav.assessment", icon: ClipboardList, description: "nav.assessment.desc" },
+  { href: "/gap-analyzer", label: "nav.gap", icon: LineChart, description: "nav.gap.desc" },
 ];

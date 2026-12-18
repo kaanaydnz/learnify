@@ -1,7 +1,10 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
+import { useLocale } from "@/components/LocaleProvider";
+import { hasKey } from "@/lib/dict";
 
 export function useGenerate<T>(endpoint: string) {
+  const { t } = useLocale();
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,17 +25,18 @@ export function useGenerate<T>(endpoint: string) {
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        if (res.status === 504 || res.status === 408) throw new Error("The request took too long. Try fewer questions or a shorter input, then try again.");
-        throw new Error(json?.error ?? "Something went wrong. Please try again.");
+        if (res.status === 504 || res.status === 408) throw new Error(t("err.timeout"));
+        const key = `err.${json?.code}`;
+        throw new Error(json?.code && hasKey(key) ? t(key) : json?.error ?? t("err.generic"));
       }
       setData(json.result as T);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Network error. Please try again.");
+      setError(e instanceof TypeError ? t("err.network") : e instanceof Error ? e.message : t("err.generic"));
     } finally {
       busy.current = false;
       setLoading(false);
     }
-  }, [endpoint]);
+  }, [endpoint, t]);
 
   const regenerate = useCallback(() => { if (last.current) void run(last.current); }, [run]);
   return { data, loading, error, run, regenerate };

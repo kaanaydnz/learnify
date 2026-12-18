@@ -39,4 +39,4 @@ export interface GapAnalysis {
 
 export type Block = { p: string } | { ul: string[] } | { ol: string[] } | { h: string };
 export interface DocSection { heading: string; blocks: Block[] }
-export interface Doc { title: string; subtitle?: string; sections: DocSection[] }
+export interface Doc { title: string; subtitle?: string; footer: string; lang: string; sections: DocSection[] }

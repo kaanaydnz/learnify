@@ -1,3 +1,4 @@
+import type { Tr } from "./dict";
 import type { Assessment, Doc, GapAnalysis, LessonPlan } from "./types";
 
 export function docToText(doc: Doc): string {
@@ -25,14 +26,14 @@ export function docToHtml(doc: Doc): string {
       if ("ul" in b) return `<ul>${b.ul.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
       return `<ol>${b.ol.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
     }).join("")).join("");
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.title)}</title>
+  return `<!doctype html><html lang="${esc(doc.lang)}"><head><meta charset="utf-8"><title>${esc(doc.title)}</title>
 <style>
 body{font-family:Georgia,'Times New Roman',serif;max-width:780px;margin:40px auto;padding:0 24px;color:#1f1d3a;line-height:1.55}
 h1{font-size:26px;margin-bottom:4px}h2{font-size:16px;text-transform:uppercase;letter-spacing:.06em;color:#5a31cc;border-bottom:1px solid #e0dcf5;padding-bottom:4px;margin-top:28px}
 h3{font-size:15px;margin:14px 0 4px}.sub{color:#6b6892;margin:0}li{margin:3px 0}
 @media print{body{margin:0;max-width:none}h2{break-after:avoid}li,p{break-inside:avoid}}
 </style></head><body><h1>${esc(doc.title)}</h1>${doc.subtitle ? `<p class="sub">${esc(doc.subtitle)}</p>` : ""}${body}
-<p class="sub" style="margin-top:32px;font-size:12px">Generated with Learnify</p></body></html>`;
+<p class="sub" style="margin-top:32px;font-size:12px">${esc(doc.footer)}</p></body></html>`;
 }
 
 export function downloadDoc(doc: Doc) {
@@ -45,52 +46,52 @@ export function downloadDoc(doc: Doc) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function lessonToDoc(p: LessonPlan, meta: string): Doc {
+export function lessonToDoc(p: LessonPlan, meta: string, tr: Tr, lang: string): Doc {
   const act = (a: { title: string; durationMinutes?: number; description: string }) =>
-    `${a.title}${a.durationMinutes ? ` (${a.durationMinutes} min)` : ""}: ${a.description}`;
+    `${a.title}${a.durationMinutes ? ` (${a.durationMinutes} ${tr("unit.min")})` : ""}: ${a.description}`;
   return {
-    title: p.title, subtitle: meta,
+    title: p.title, subtitle: meta, footer: tr("doc.footer"), lang,
     sections: [
-      { heading: "Learning objectives", blocks: [{ ul: p.objectives }] },
-      { heading: "Required materials", blocks: [{ ul: p.materials }] },
-      { heading: "Introduction / warm-up", blocks: [{ p: act(p.warmUp) }] },
-      { heading: "Main teaching activities", blocks: [{ ol: p.mainActivities.map(act) }] },
-      { heading: "Student engagement activities", blocks: [{ ul: p.engagementActivities.map(act) }] },
-      { heading: "Assessment methods", blocks: [{ ul: p.assessmentMethods }] },
-      { heading: "Lesson conclusion", blocks: [{ p: p.conclusion }] },
-      { heading: "Suggested homework", blocks: [{ p: p.homework }] },
+      { heading: tr("s.objectives"), blocks: [{ ul: p.objectives }] },
+      { heading: tr("s.materials"), blocks: [{ ul: p.materials }] },
+      { heading: tr("s.warmup"), blocks: [{ p: act(p.warmUp) }] },
+      { heading: tr("s.main"), blocks: [{ ol: p.mainActivities.map(act) }] },
+      { heading: tr("s.engagement"), blocks: [{ ul: p.engagementActivities.map(act) }] },
+      { heading: tr("s.assessmentMethods"), blocks: [{ ul: p.assessmentMethods }] },
+      { heading: tr("s.conclusion"), blocks: [{ p: p.conclusion }] },
+      { heading: tr("s.homework"), blocks: [{ p: p.homework }] },
     ],
   };
 }
 
-export function assessmentToDoc(a: Assessment, meta: string, withKey: boolean): Doc {
+export function assessmentToDoc(a: Assessment, meta: string, withKey: boolean, tr: Tr, lang: string): Doc {
   const sections: Doc["sections"] = [{
-    heading: "Questions",
+    heading: tr("s.questions"),
     blocks: a.questions.flatMap((q) => {
       const blocks: Doc["sections"][number]["blocks"] = [{ h: `${q.number}. ${q.question}` }];
       if (q.options.length) blocks.push({ ul: q.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`) });
-      blocks.push({ p: `Objective: ${q.objective}` });
+      blocks.push({ p: `${tr("s.objective")}: ${q.objective}` });
       return blocks;
     }),
   }];
   if (withKey) sections.push({
-    heading: "Answer key",
+    heading: tr("s.answerKey"),
     blocks: [{ ol: a.questions.map((q) => `${q.correctAnswer} — ${q.explanation}`) }],
   });
-  return { title: a.title, subtitle: meta, sections };
+  return { title: a.title, subtitle: meta, footer: tr("doc.footer"), lang, sections };
 }
 
-export function gapToDoc(g: GapAnalysis, meta: string): Doc {
+export function gapToDoc(g: GapAnalysis, meta: string, tr: Tr, lang: string): Doc {
   return {
-    title: "Learning gap analysis", subtitle: meta,
+    title: tr("d.gapTitle"), subtitle: meta, footer: tr("doc.footer"), lang,
     sections: [
-      { heading: "Overall performance summary", blocks: [{ p: g.summary }] },
-      { heading: "Data limitations", blocks: [{ p: g.dataLimitations }] },
-      { heading: "Learning objectives", blocks: [{ ul: g.objectiveMastery.map((o) => `${o.objective}${o.masteryPercent != null ? ` — ${o.masteryPercent}%` : ""}: ${o.evidence}`) }] },
-      { heading: "Identified learning gaps", blocks: [{ ul: g.gaps.map((x) => `[${x.severity}] ${x.title}: ${x.description}`) }] },
-      { heading: "Common mistakes and misconceptions", blocks: [{ ul: g.misconceptions.map((m) => `${m.misconception} (${m.evidence})`) }] },
-      { heading: "Suggested activities", blocks: [{ ul: g.activities.map((x) => `${x.title}: ${x.description}`) }] },
-      { heading: "Support recommendations", blocks: [{ ul: g.recommendations.map((r) => `${r.focus}: ${r.support}`) }] },
+      { heading: tr("s.summary"), blocks: [{ p: g.summary }] },
+      { heading: tr("s.limitations"), blocks: [{ p: g.dataLimitations }] },
+      { heading: tr("s.objectives"), blocks: [{ ul: g.objectiveMastery.map((o) => `${o.objective}${o.masteryPercent != null ? ` — ${o.masteryPercent}%` : ""}: ${o.evidence}`) }] },
+      { heading: tr("s.gaps"), blocks: [{ ul: g.gaps.map((x) => `[${x.severity}] ${x.title}: ${x.description}`) }] },
+      { heading: tr("s.misconceptions"), blocks: [{ ul: g.misconceptions.map((m) => `${m.misconception} (${m.evidence})`) }] },
+      { heading: tr("s.activities"), blocks: [{ ul: g.activities.map((x) => `${x.title}: ${x.description}`) }] },
+      { heading: tr("s.recommendations"), blocks: [{ ul: g.recommendations.map((r) => `${r.focus}: ${r.support}`) }] },
     ],
   };
 }
