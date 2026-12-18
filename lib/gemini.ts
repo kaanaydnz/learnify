@@ -1,4 +1,4 @@
-import { GoogleGenAI, type Schema } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, type Schema } from "@google/genai";
 
 export class AIError extends Error {
   constructor(message: string, public status = 500) { super(message); }
@@ -20,6 +20,7 @@ export async function generateJSON<T>(opts: { system: string; prompt: string; sc
         responseMimeType: "application/json",
         responseSchema: opts.schema,
         temperature: 0.7,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       },
     });
     raw = res.text;

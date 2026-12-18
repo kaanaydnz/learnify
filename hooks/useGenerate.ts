@@ -21,7 +21,10 @@ export function useGenerate<T>(endpoint: string) {
         body: JSON.stringify(payload),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(json?.error ?? "Something went wrong. Please try again.");
+      if (!res.ok) {
+        if (res.status === 504 || res.status === 408) throw new Error("The request took too long. Try fewer questions or a shorter input, then try again.");
+        throw new Error(json?.error ?? "Something went wrong. Please try again.");
+      }
       setData(json.result as T);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Network error. Please try again.");
