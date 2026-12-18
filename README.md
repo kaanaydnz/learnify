@@ -2,6 +2,8 @@
 
 **AI-powered tools for smarter teaching.**
 
+🔗 **Live demo:** https://learnify-sandy.vercel.app
+
 Learnify is a teaching workspace with three connected AI tools, built for teachers:
 
 1. **Lesson Planner**: structured lesson plans (objectives, materials, warm-up, activities, engagement, assessment, conclusion, homework).
@@ -31,7 +33,7 @@ Get a key at https://aistudio.google.com/apikey.
 | Variable | Required | Description |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | yes | Google AI Studio API key |
-| `GEMINI_MODEL` | no | Defaults to `gemini-2.5-flash`. Override if Google retires or renames it. |
+| `GEMINI_MODEL` | no | Defaults to `gemini-3.6-flash`. Override if Google retires or renames it. |
 
 ## Production build
 
