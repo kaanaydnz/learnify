@@ -1,5 +1,5 @@
 import type { Tr } from "./dict";
-import type { Assessment, Doc, GapAnalysis, LessonPlan } from "./types";
+import type { Doc, EssayCriterion, EssayFeedback, LessonPlan } from "./types";
 
 export function docToText(doc: Doc): string {
   const out: string[] = [doc.title, "=".repeat(Math.min(doc.title.length, 60))];
@@ -64,34 +64,20 @@ export function lessonToDoc(p: LessonPlan, meta: string, tr: Tr, lang: string): 
   };
 }
 
-export function assessmentToDoc(a: Assessment, meta: string, withKey: boolean, tr: Tr, lang: string): Doc {
-  const sections: Doc["sections"] = [{
-    heading: tr("s.questions"),
-    blocks: a.questions.flatMap((q) => {
-      const blocks: Doc["sections"][number]["blocks"] = [{ h: `${q.number}. ${q.question}` }];
-      if (q.options.length) blocks.push({ ul: q.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`) });
-      blocks.push({ p: `${tr("s.objective")}: ${q.objective}` });
-      return blocks;
-    }),
-  }];
-  if (withKey) sections.push({
-    heading: tr("s.answerKey"),
-    blocks: [{ ol: a.questions.map((q) => `${q.correctAnswer} — ${q.explanation}`) }],
-  });
-  return { title: a.title, subtitle: meta, footer: tr("doc.footer"), lang, sections };
-}
-
-export function gapToDoc(g: GapAnalysis, meta: string, tr: Tr, lang: string): Doc {
+export function essayToDoc(f: EssayFeedback, meta: string, tr: Tr, lang: string): Doc {
+  const crit = (c: EssayCriterion) => tr(`es.crit.${c}` as "es.crit.argument");
   return {
-    title: tr("d.gapTitle"), subtitle: meta, footer: tr("doc.footer"), lang,
+    title: tr("es.docTitle"), subtitle: meta, footer: tr("doc.footer"), lang,
     sections: [
-      { heading: tr("s.summary"), blocks: [{ p: g.summary }] },
-      { heading: tr("s.limitations"), blocks: [{ p: g.dataLimitations }] },
-      { heading: tr("s.objectives"), blocks: [{ ul: g.objectiveMastery.map((o) => `${o.objective}${o.masteryPercent != null ? ` — ${o.masteryPercent}%` : ""}: ${o.evidence}`) }] },
-      { heading: tr("s.gaps"), blocks: [{ ul: g.gaps.map((x) => `[${x.severity}] ${x.title}: ${x.description}`) }] },
-      { heading: tr("s.misconceptions"), blocks: [{ ul: g.misconceptions.map((m) => `${m.misconception} (${m.evidence})`) }] },
-      { heading: tr("s.activities"), blocks: [{ ul: g.activities.map((x) => `${x.title}: ${x.description}`) }] },
-      { heading: tr("s.recommendations"), blocks: [{ ul: g.recommendations.map((r) => `${r.focus}: ${r.support}`) }] },
+      { heading: `${tr("es.scores")} (${tr("es.overall")}: ${f.overall}/10)`, blocks: [{ ul: f.criteria.map((c) => `${crit(c.criterion)} — ${c.score}/10: ${c.justification}`) }] },
+      {
+        heading: tr("es.inline"),
+        blocks: [{
+          ol: f.inline.map((x) =>
+            `[${tr(x.type === "strength" ? "es.strength" : "es.improve")} · ${crit(x.criterion)}] “${x.quote}” — ${x.comment} ${tr("es.suggestion")}: ${x.suggestion}`),
+        }],
+      },
+      { heading: tr("es.studentSummary"), blocks: [{ p: f.summary }] },
     ],
   };
 }

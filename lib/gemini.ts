@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel, type Schema } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, type Content, type Schema } from "@google/genai";
 
 export class AIError extends Error {
   constructor(message: string, public status = 500, public code = "ai_failed") { super(message); }
@@ -25,7 +25,7 @@ function toAIError(e: unknown): AIError {
   return new AIError("The AI service failed to respond. Please try again.", 502, "ai_failed");
 }
 
-export async function generateJSON<T>(opts: { system: string; prompt: string; schema: Schema }): Promise<T> {
+export async function generateJSON<T>(opts: { system: string; prompt: string; schema: Schema; contents?: Content[] }): Promise<T> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new AIError("The server is missing GEMINI_API_KEY. Add it to your environment variables.", 500, "missing_key");
 
@@ -44,7 +44,7 @@ export async function generateJSON<T>(opts: { system: string; prompt: string; sc
       try {
         const res = await ai.models.generateContent({
           model,
-          contents: opts.prompt,
+          contents: opts.contents ?? opts.prompt,
           config: {
             systemInstruction: opts.system,
             responseMimeType: "application/json",

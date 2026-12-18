@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { Schema } from "@google/genai";
+import type { Content, Schema } from "@google/genai";
 import { AIError, generateJSON } from "./gemini";
 
 type Validated<I> = { value: I; error?: undefined } | { value?: undefined; error: string };
@@ -7,7 +7,7 @@ type Validated<I> = { value: I; error?: undefined } | { value?: undefined; error
 export async function handleGenerate<I, R>(
   req: Request,
   validate: (body: Record<string, unknown>) => Validated<I>,
-  build: (input: I) => { system: string; prompt: string; schema: Schema },
+  build: (input: I) => { system: string; prompt: string; schema: Schema; contents?: Content[] },
   post?: (result: R, input: I) => R,
 ) {
   let body: unknown;
@@ -16,8 +16,8 @@ export async function handleGenerate<I, R>(
   const v = validate(body as Record<string, unknown>);
   if (v.error !== undefined) return NextResponse.json({ error: v.error, code: "validation" }, { status: 400 });
   try {
-    const { system, prompt, schema } = build(v.value);
-    let result: R = await generateJSON<R>({ system, prompt, schema });
+    const { system, prompt, schema, contents } = build(v.value);
+    let result: R = await generateJSON<R>({ system, prompt, schema, contents });
     if (post) result = post(result, v.value);
     return NextResponse.json({ result });
   } catch (e) {

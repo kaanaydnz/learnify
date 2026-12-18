@@ -1,6 +1,4 @@
 export type Lang = "Turkish" | "English";
-export type QuestionType = "multiple_choice" | "true_false" | "open_ended";
-export type Difficulty = "Easy" | "Medium" | "Hard" | "Mixed";
 
 export interface LessonInput {
   grade: string; subject: string; topic: string; objectives: string;
@@ -14,27 +12,33 @@ export interface LessonPlan {
   assessmentMethods: string[]; conclusion: string; homework: string;
 }
 
-export interface AssessmentInput {
-  grade: string; subject: string; topic: string; objectives: string;
-  questionCount: number; questionTypes: QuestionType[]; difficulty: Difficulty; language: Lang;
-}
-export interface Question {
-  number: number; type: QuestionType; question: string; options: string[];
-  correctAnswer: string; explanation: string; objective: string;
-}
-export interface Assessment { title: string; questions: Question[] }
+/* ---------- Tool 2: Student chatbot ---------- */
+export type ChatRole = "user" | "assistant";
+export type ChatMode = "explanation" | "guided_hint";
+export interface ChatMessage { role: ChatRole; content: string }
+export interface ChatInput { grade: string; topic: string; language: Lang; messages: ChatMessage[] }
+export interface ChatReply { reply: string; mode: ChatMode }
 
-export interface GapInput {
-  grade: string; subject: string; topic: string; data: string; language: Lang;
+/* ---------- Tool 3: Essay grader ---------- */
+export type EssayCriterion = "argument" | "clarity" | "structure" | "evidence";
+export interface EssayInput { essay: string; grade: string; prompt: string; language: Lang }
+export interface EssayInlineFeedback {
+  criterion: EssayCriterion;
+  type: "strength" | "improvement";
+  /** Exact excerpt copied from the student's essay (verified server-side). */
+  quote: string;
+  /** Character offsets of the quote inside the submitted essay. */
+  start: number;
+  end: number;
+  comment: string;
+  suggestion: string;
 }
-export interface GapAnalysis {
+export interface EssayFeedback {
+  criteria: { criterion: EssayCriterion; score: number; justification: string }[];
+  /** Average of the criterion scores, 1 decimal, on the same 1-10 scale. */
+  overall: number;
+  inline: EssayInlineFeedback[];
   summary: string;
-  dataLimitations: string;
-  objectiveMastery: { objective: string; masteryPercent: number | null; evidence: string }[];
-  gaps: { title: string; description: string; severity: "high" | "medium" | "low" }[];
-  misconceptions: { misconception: string; evidence: string }[];
-  activities: { title: string; description: string }[];
-  recommendations: { focus: string; support: string }[];
 }
 
 export type Block = { p: string } | { ul: string[] } | { ol: string[] } | { h: string };
